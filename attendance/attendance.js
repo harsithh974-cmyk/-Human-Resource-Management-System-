@@ -6,7 +6,13 @@ const checkInBtn = document.getElementById("checkInBtn");
 const checkOutBtn = document.getElementById("checkOutBtn");
 const attendanceTable = document.getElementById("attendanceTable");
 
+const presentDaysElement = document.getElementById("presentDays");
+const absentDaysElement = document.getElementById("absentDays");
+const workingHoursElement = document.getElementById("workingHours");
+
 let checkInTime = null;
+let presentDays = 0;
+let totalWorkingMinutes = 0;
 
 function updateDateTime() {
     const now = new Date();
@@ -29,6 +35,7 @@ updateDateTime();
 setInterval(updateDateTime, 1000);
 
 checkInBtn.addEventListener("click", function () {
+
     if (checkInTime !== null) {
         alert("You have already checked in.");
         return;
@@ -46,6 +53,7 @@ checkInBtn.addEventListener("click", function () {
 });
 
 checkOutBtn.addEventListener("click", function () {
+
     if (checkInTime === null) {
         alert("Please check in first.");
         return;
@@ -55,10 +63,13 @@ checkOutBtn.addEventListener("click", function () {
 
     const difference = checkOutTime - checkInTime;
 
-    const hours = Math.floor(difference / (1000 * 60 * 60));
+    const hours = Math.floor(
+        difference / (1000 * 60 * 60)
+    );
 
     const minutes = Math.floor(
-        (difference % (1000 * 60 * 60)) / (1000 * 60)
+        (difference % (1000 * 60 * 60)) /
+        (1000 * 60)
     );
 
     const date = checkInTime.toLocaleDateString("en-IN");
@@ -88,6 +99,23 @@ checkOutBtn.addEventListener("click", function () {
     `;
 
     attendanceTable.prepend(row);
+
+    presentDays++;
+
+    totalWorkingMinutes += Math.floor(
+        difference / (1000 * 60)
+    );
+
+    const totalHours = Math.floor(
+        totalWorkingMinutes / 60
+    );
+
+    const totalMinutes = totalWorkingMinutes % 60;
+
+    presentDaysElement.textContent = presentDays;
+
+    workingHoursElement.textContent =
+        `${totalHours}h ${totalMinutes}m`;
 
     alert(
         "Check-out successful!\n\n" +
