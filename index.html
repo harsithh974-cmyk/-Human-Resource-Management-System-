@@ -3,12 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HR Management System</title>
+    <title>Dayflow - Sign In</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div class="auth-container">
+    <div class="auth-card">
+        <h1>DAYFLOW</h1>
+        <p class="tagline">Every workday, perfectly aligned.</p>
+        <h2>Sign In</h2>
+        <p class="subtitle">Welcome back! Sign in to continue.</p>
 
-    <h1>Human Resource Management System</h1>
-    <p>Project started successfully.</p>
+        <label>Email</label>
+        <input type="email" id="email" placeholder="Enter your email">
 
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Enter your password">
+
+        <button onclick="login()">Sign In</button>
+        <p id="message"></p>
+
+        <p class="bottom-text">
+            Don't have an account?
+            <a href="signup.html">Create Account</a>
+        </p>
+    </div>
+</div>
+<script src="js/login.js"></script>
 </body>
 </html>
