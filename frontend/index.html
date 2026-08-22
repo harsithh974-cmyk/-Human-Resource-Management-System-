@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HRMS - Login</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="logo">
+            HRMS
+        </div>
+
+        <p class="subtitle">
+            Human Resource Management System
+        </p>
+
+        <h2>Welcome Back 👋</h2>
+
+        <p class="login-description">
+            Login to your account
+        </p>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+
+            <label for="email">
+                Email
+            </label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <br><br>
+
+            <label for="password">
+                Password
+            </label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <button
+                type="submit"
+                class="login-btn">
+
+                Login
+
+            </button>
+
+        </form>
+
+        <!-- Login Message -->
+        <p id="message"></p>
+
+        <p class="register-text">
+
+            Don't have an account?
+
+            <a href="register.html">
+                Create Account
+            </a>
+
+        </p>
+
+    </div>
+
+
+    <!-- Login JavaScript -->
+    <script>
+
+        document
+            .getElementById("loginForm")
+            .addEventListener("submit", async function(event) {
+
+                event.preventDefault();
+
+                const email =
+                    document.getElementById("email").value;
+
+                const password =
+                    document.getElementById("password").value;
+
+                const message =
+                    document.getElementById("message");
+
+
+                try {
+
+                    const response = await fetch(
+                        "http://localhost:5000/login",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                email: email,
+                                password: password
+                            })
+                        }
+                    );
+
+
+                    const data = await response.json();
+
+
+                    if (response.ok) {
+
+                        message.textContent =
+                            "✅ " + data.message;
+
+                        message.className = "success";
+
+                        console.log(
+                            "Logged in user:",
+                            data.user
+                        );
+
+                    } else {
+
+                        message.textContent =
+                            "❌ " + data.message;
+
+                        message.className = "error";
+
+                    }
+
+                } catch (error) {
+
+                    message.textContent =
+                        "❌ Unable to connect to server.";
+
+                    message.className = "error";
+
+                    console.log(error);
+
+                }
+
+            });
+
+    </script>
+
+</body>
+
+</html>

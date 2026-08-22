@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HRMS - Register</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="logo">
+            HRMS
+        </div>
+
+        <p class="subtitle">
+            Human Resource Management System
+        </p>
+
+        <h2>Create Account</h2>
+
+        <form>
+
+            <label for="employeeId">
+                Employee ID
+            </label>
+
+            <input
+                type="text"
+                id="employeeId"
+                placeholder="Enter employee ID"
+                required
+            >
+
+            <br><br>
+
+            <label for="email">
+                Email
+            </label>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <br><br>
+
+            <label for="password">
+                Password
+            </label>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Create a password"
+                required
+            >
+
+            <br><br>
+
+            <label for="role">
+                Select Role
+            </label>
+
+            <select id="role" required>
+
+                <option value="">
+                    Select Role
+                </option>
+
+                <option value="Employee">
+                    Employee
+                </option>
+
+                <option value="HR">
+                    HR
+                </option>
+
+            </select>
+
+            <button
+                type="submit"
+                class="login-btn">
+
+                Register
+
+            </button>
+
+        </form>
+
+        <p class="register-text">
+
+            Already have an account?
+
+            <a href="index.html">
+                Login
+            </a>
+
+        </p>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
