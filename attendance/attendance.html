@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance</title>
+
+    <link rel="stylesheet" href="attendance.css">
+</head>
+
+<body>
+
+    <div class="attendance-container">
+
+        <h1>Attendance</h1>
+        <p>Track your daily attendance</p>
+
+        <div class="attendance-card">
+
+            <h2>Today's Attendance</h2>
+
+            <p id="date">Date</p>
+            <p id="time">Time</p>
+
+            <div class="buttons">
+                <button id="checkInBtn">Check In</button>
+                <button id="checkOutBtn">Check Out</button>
+            </div>
+
+            <div class="status">
+                <p>Status: <span id="status">Not Checked In</span></p>
+            </div>
+
+        </div>
+
+        <div class="history-card">
+
+            <h2>Attendance History</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Check In</th>
+                        <th>Check Out</th>
+                        <th>Working Hours</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="attendanceTable">
+                    <!-- Attendance records will appear here -->
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    <script src="attendance.js"></script>
+
+</body>
+</html>
