@@ -1,0 +1,190 @@
+// DAYFLOW HRMS - Prisma Database Schema
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  HALF_DAY
+  LEAVE
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PaymentStatus {
+  PAID
+  PENDING
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String
+  role          Role           @default(EMPLOYEE)
+  createdAt     DateTime       @default(now())
+  employee      Employee?
+  notifications Notification[]
+  auditLogs     AuditLog[]
+
+  @@map("users")
+}
+
+model Department {
+  id        String     @id @default(uuid())
+  name      String     @unique
+  code      String
+  employees Employee[]
+
+  @@map("departments")
+}
+
+model Employee {
+  id               String         @id @default(uuid())
+  empId            String         @unique
+  userId           String         @unique
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName         String
+  email            String         @unique
+  phone            String
+  dob              String
+  gender           String         @default("Other")
+  address          String
+  profilePicture   String?
+  departmentId     String
+  department       Department     @relation(fields: [departmentId], references: [id])
+  designation      String
+  joiningDate      String
+  employmentStatus String         @default("Active")
+  reportingManager String         @default("HR Manager")
+  basicSalary      Float          @default(30000)
+  allowances       Float          @default(18000)
+  deductions       Float          @default(3000)
+  netSalary        Float          @default(45000)
+  createdAt        DateTime       @default(now())
+  attendance       Attendance[]
+  leaveRequests    LeaveRequest[]
+  leaveBalance     LeaveBalance?
+  payrolls         Payroll[]
+  documents        Document[]
+
+  @@map("employees")
+}
+
+model Attendance {
+  id           String           @id @default(uuid())
+  employeeId   String
+  employee     Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date         String
+  checkIn      String?
+  checkOut     String?
+  workingHours String?
+  status       AttendanceStatus @default(PRESENT)
+  remarks      String?
+  createdAt    DateTime         @default(now())
+
+  @@unique([employeeId, date])
+  @@map("attendance")
+}
+
+model LeaveRequest {
+  id           String      @id @default(uuid())
+  employeeId   String
+  employee     Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  type         String
+  startDate    String
+  endDate      String
+  days         Int
+  reason       String
+  status       LeaveStatus @default(PENDING)
+  adminComment String?
+  appliedOn    String
+  updatedAt    DateTime    @updatedAt
+
+  @@map("leave_requests")
+}
+
+model LeaveBalance {
+  id          String   @id @default(uuid())
+  employeeId  String   @unique
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  paidLeave   Int      @default(12)
+  sickLeave   Int      @default(6)
+  casualLeave Int      @default(4)
+
+  @@map("leave_balances")
+}
+
+model Payroll {
+  id            String        @id @default(uuid())
+  employeeId    String
+  employee      Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  month         String
+  year          Int
+  basicSalary   Float
+  allowances    Float
+  deductions    Float
+  grossSalary   Float
+  netSalary     Float
+  paymentStatus PaymentStatus @default(PAID)
+  payPeriod     String
+  createdAt     DateTime      @default(now())
+
+  @@map("payrolls")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   @default("info")
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("notifications")
+}
+
+model Document {
+  id             String   @id @default(uuid())
+  employeeId     String
+  employee       Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  name           String
+  category       String
+  uploadStatus   String   @default("Verified")
+  uploadDate     String
+  fileType       String   @default("PDF")
+  fileSize       String
+  contentSummary String
+
+  @@map("documents")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  userEmail String?
+  action    String
+  entity    String
+  entityId  String?
+  timestamp DateTime @default(now())
+  metadata  String?
+
+  @@map("audit_logs")
+}
