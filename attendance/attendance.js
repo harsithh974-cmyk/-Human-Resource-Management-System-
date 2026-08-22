@@ -11,8 +11,9 @@ const absentDaysElement = document.getElementById("absentDays");
 const workingHoursElement = document.getElementById("workingHours");
 
 let checkInTime = null;
-let presentDays = 0;
-let totalWorkingMinutes = 0;
+
+let attendanceRecords =
+    JSON.parse(localStorage.getItem("attendanceRecords")) || [];
 
 function updateDateTime() {
     const now = new Date();
@@ -31,8 +32,46 @@ function updateDateTime() {
     });
 }
 
+function displayAttendance() {
+
+    attendanceTable.innerHTML = "";
+
+    let totalMinutes = 0;
+
+    attendanceRecords.forEach(record => {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${record.date}</td>
+            <td>${record.checkIn}</td>
+            <td>${record.checkOut}</td>
+            <td>${record.workingHours}</td>
+            <td>
+                <span class="status-present">
+                    ${record.status}
+                </span>
+            </td>
+        `;
+
+        attendanceTable.appendChild(row);
+
+        totalMinutes += record.totalMinutes;
+    });
+
+    presentDaysElement.textContent = attendanceRecords.length;
+
+    const totalHours = Math.floor(totalMinutes / 60);
+    const remainingMinutes = totalMinutes % 60;
+
+    workingHoursElement.textContent =
+        `${totalHours}h ${remainingMinutes}m`;
+}
+
 updateDateTime();
 setInterval(updateDateTime, 1000);
+
+displayAttendance();
 
 checkInBtn.addEventListener("click", function () {
 
@@ -63,14 +102,13 @@ checkOutBtn.addEventListener("click", function () {
 
     const difference = checkOutTime - checkInTime;
 
-    const hours = Math.floor(
-        difference / (1000 * 60 * 60)
+    const totalMinutes = Math.floor(
+        difference / (1000 * 60)
     );
 
-    const minutes = Math.floor(
-        (difference % (1000 * 60 * 60)) /
-        (1000 * 60)
-    );
+    const hours = Math.floor(totalMinutes / 60);
+
+    const minutes = totalMinutes % 60;
 
     const date = checkInTime.toLocaleDateString("en-IN");
 
@@ -86,36 +124,23 @@ checkOutBtn.addEventListener("click", function () {
 
     const workingHours = `${hours}h ${minutes}m`;
 
-    const row = document.createElement("tr");
+    const record = {
+        date: date,
+        checkIn: checkIn,
+        checkOut: checkOut,
+        workingHours: workingHours,
+        totalMinutes: totalMinutes,
+        status: "Present"
+    };
 
-    row.innerHTML = `
-        <td>${date}</td>
-        <td>${checkIn}</td>
-        <td>${checkOut}</td>
-        <td>${workingHours}</td>
-        <td>
-            <span class="status-present">Present</span>
-        </td>
-    `;
+    attendanceRecords.unshift(record);
 
-    attendanceTable.prepend(row);
-
-    presentDays++;
-
-    totalWorkingMinutes += Math.floor(
-        difference / (1000 * 60)
+    localStorage.setItem(
+        "attendanceRecords",
+        JSON.stringify(attendanceRecords)
     );
 
-    const totalHours = Math.floor(
-        totalWorkingMinutes / 60
-    );
-
-    const totalMinutes = totalWorkingMinutes % 60;
-
-    presentDaysElement.textContent = presentDays;
-
-    workingHoursElement.textContent =
-        `${totalHours}h ${totalMinutes}m`;
+    displayAttendance();
 
     alert(
         "Check-out successful!\n\n" +
